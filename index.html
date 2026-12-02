@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khối 3 - Bài 6: Khám phá thông tin trên Internet</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      min-height: 100vh;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 920px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+    .header {
+      background: #1d4ed8;
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .header h1 { margin: 0; font-size: 20px; }
+    .header p { margin: 4px 0 0; font-size: 13px; color: #dbeafe; }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .screen { padding: 24px; display: none; }
+    .screen.active { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+    select, button {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: #15803d; }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .knowledge-box {
+      background: #eff6ff;
+      border-left: 5px solid #2563eb;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .knowledge-box h3 { margin: 0 0 8px; color: #1e40af; font-size: 16px; }
+    .knowledge-box ul { margin: 0; padding-left: 20px; line-height: 1.6; font-size: 14px; }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hud-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .hud-card span { display: block; font-size: 12px; color: #64748b; }
+    .hud-card strong { font-size: 18px; color: #0f172a; }
+
+    .stage-banner {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .road-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 10px;
+      overflow: hidden;
+    }
+    canvas {
+      border-radius: 10px;
+      background: #334155;
+      max-width: 100%;
+    }
+
+    .touch-controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .touch-controls button {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      padding: 14px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 580px;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+    }
+    .modal-stage {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .modal-note {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #166534;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .option-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .option-btn:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+    .feedback {
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      min-height: 22px;
+    }
+    .result-box {
+      text-align: center;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>🏎️ ĐUA XE KHÁM PHÁ INTERNET (KHỐI 3)</h1>
+        <p>Bài 6: Khám phá thông tin trên Internet • Cứ 60 giây trả lời 1 câu hỏi theo chặng</p>
+      </div>
+      <div class="badge" id="studentBadge">Chưa đăng nhập</div>
+    </div>
+
+    <!-- MÀN HÌNH 1 -->
+    <div id="loginScreen" class="screen active">
+      <div class="form-grid">
+        <div>
+          <label for="classSelect">1. Chọn Lớp</label>
+          <select id="classSelect" onchange="onClassChange()">
+            <option value="">Đang tải danh sách lớp...</option>
+          </select>
+        </div>
+        <div>
+          <label for="studentSelect">2. Chọn Tên học sinh</label>
+          <select id="studentSelect">
+            <option value="">-- Chọn lớp trước --</option>
+          </select>
+        </div>
+        <div>
+          <label for="lessonSelect">3. Bài học</label>
+          <select id="lessonSelect">
+            <option value="Bài 6: Khám phá thông tin trên Internet">Bài 6: Khám phá thông tin trên Internet</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="knowledge-box">
+        <h3>📘 Nhanh tay ôn kiến thức Bài 6 trước khi xuất phát:</h3>
+        <ul>
+          <li><b>Hoạt động 1:</b> Truy cập Internet giúp xem tin tức, chương trình giải trí (hoạt hình, phim truyện, ca nhạc...), công thức nấu ăn...</li>
+          <li><b>Hoạt động 2:</b> Internet là kho thông tin khổng lồ, cập nhật thường xuyên; có những thông tin không có sẵn trong máy tính nhưng tìm được trên Internet.</li>
+          <li><b>Hoạt động 3:</b> Không phải thông tin nào trên Internet cũng phù hợp với lứa tuổi; cần có sự cho phép và hướng dẫn của người lớn.</li>
+        </ul>
+      </div>
+
+      <p id="loadStatus" style="color:#475569;font-size:13px;margin-top:0;"></p>
+      <button class="btn-primary" onclick="startGame()">🚀 BẮT ĐẦU ĐUA XE & ÔN BÀI</button>
+    </div>
+
+    <!-- MÀN HÌNH 2: GAME ĐUA XE -->
+    <div id="gameScreen" class="screen">
+      <div class="hud">
+        <div class="hud-card">
+          <span>Điểm số</span>
+          <strong id="scoreText">0</strong>
+        </div>
+        <div class="hud-card">
+          <span>Đếm ngược câu hỏi</span>
+          <strong id="timerText">60s</strong>
+        </div>
+        <div class="hud-card">
+          <span>Chặng hiện tại</span>
+          <strong id="stageText">Chặng 1/6</strong>
+        </div>
+        <div class="hud-card">
+          <span>Trả lời đúng</span>
+          <strong id="correctText">0/0</strong>
+        </div>
+      </div>
+
+      <div class="stage-banner" id="stageTip">
+        Lái xe tránh chướng ngại vật! Hết 60 giây sẽ mở câu hỏi theo từng chặng.
+      </div>
+
+      <div class="road-wrapper">
+        <canvas id="roadCanvas" width="420" height="460"></canvas>
+      </div>
+
+      <div class="touch-controls">
+        <button type="button" onmousedown="moveLeft=true" onmouseup="moveLeft=false" ontouchstart="moveLeft=true" ontouchend="moveLeft=false">⬅️ Rẽ Trái</button>
+        <button type="button" onmousedown="moveRight=true" onmouseup="moveRight=false" ontouchstart="moveRight=true" ontouchend="moveRight=false">Rẽ Phải ➡️</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <button class="btn-secondary" onclick="finishGame('Dừng sớm')">🏁 Kết thúc & Lưu điểm</button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 3: TỔNG KẾT -->
+    <div id="resultScreen" class="screen">
+      <div class="result-box">
+        <h2>🏆 HOÀN THÀNH CHẶNG ĐUA!</h2>
+        <p id="resultPlayer" style="font-size:16px;font-weight:600;"></p>
+        <p style="font-size:28px;margin:10px 0;color:#1d4ed8;"><b id="finalScore">0</b> điểm</p>
+        <p id="finalStats" style="color:#475569;"></p>
+        <p id="saveStatus" style="font-weight:700;margin-top:12px;"></p>
+      </div>
+      <button class="btn-primary" onclick="backToMenu()">🔄 Đua lại từ đầu</button>
+    </div>
+  </div>
+
+  <!-- MODAL CÂU HỎI MỖI 60 GIÂY -->
+  <div id="questionModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-stage" id="qStageBadge">CHẶNG 1</div>
+      <div class="modal-note" id="qKnowledgeNote">Ghi nhớ nhanh...</div>
+      <h3 id="qText" style="margin:0 0 14px;font-size:18px;line-height:1.45;">Câu hỏi...</h3>
+      <div id="qOptions"></div>
+      <div class="feedback" id="qFeedback"></div>
+      <button id="nextAfterAnswerBtn" class="btn-primary" style="display:none;margin-top:12px;" onclick="continueRacing()">
+        Tiếp tục đua xe (60s tiếp theo) ➡️
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ⚠️ THAY LINK WEB APP GOOGLE APPS SCRIPT CỦA THẦY VÀO ĐÂY:
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMjD7xhba2eRoCeEMCqiS24-FLxM5k1RGwQ9RT7M5Ozk_sA6JcgZb6ll7DJLhLlBHw/exec";
+    const QUESTION_INTERVAL_SEC = 60;
+
+    // Câu hỏi dự phòng nếu tab CauHoi trên Google Sheets trống hoặc chưa kết nối được
+    let STAGE_QUESTIONS = [
+      {
+        stage: "Chặng 1 • Hoạt động 1: Thông tin trên Internet",
+        note: "Khi truy cập Internet, em có thể xem tin tức và các chương trình giải trí như phim hoạt hình, phim truyện, ca nhạc...",
+        question: "Em có thể xem những tin tức hay chương trình giải trí nào dưới đây trên Internet?",
+        options: ["Lịch thi đấu bóng đá", "Phim hoạt hình dành cho thiếu nhi", "Video giới thiệu danh lam thắng cảnh", "Cả A, B và C"],
+        correctIndex: 3,
+        explain: "Chính xác! Internet giúp em xem lịch thi đấu, phim hoạt hình và video du lịch."
+      },
+      {
+        stage: "Chặng 2 • Hoạt động 2: Thông tin trong máy tính và trên Internet",
+        note: "Internet là kho thông tin khổng lồ, cập nhật thường xuyên; có những thông tin không có sẵn trong máy tính nhưng tìm được trên Internet.",
+        question: "Dự báo thời tiết thứ Hai có mây, có mưa rào và dông. Lớp bạn An nên tổ chức lễ Kết nạp Đội viên ở đâu?",
+        options: ["Trong lớp học để tránh mưa dông", "Ngoài sân trường", "Sân thể thao ngoài trời"],
+        correctIndex: 0,
+        explain: "Chính xác! Trời có mưa rào và dông nên tổ chức trong lớp học sẽ an toàn."
+      },
+      {
+        stage: "Chặng 3 • Hoạt động 3: Chọn thông tin phù hợp trên Internet",
+        note: "Không phải thông tin nào trên Internet cũng phù hợp với lứa tuổi; cần có sự cho phép và hướng dẫn của người lớn.",
+        question: "Trang thông tin nào dưới đây KHÔNG phù hợp với học sinh tiểu học?",
+        options: ["Trang thông tin về trò chơi dân gian", "Trang thông tin về lịch sử, địa lí", "Trang thông tin có nội dung bạo lực, đáng sợ"],
+        correctIndex: 2,
+        explain: "Đúng rồi! Nội dung bạo lực, đáng sợ không phù hợp với lứa tuổi học sinh tiểu học."
+      },
+      {
+        stage: "Chặng 4 • Luyện tập & Vận dụng",
+        note: "Thông tin trên Internet đa dạng, phong phú nhưng không phải lúc nào cũng chính xác hoặc phù hợp lứa tuổi.",
+        question: "Ý nào dưới đây KHÔNG phải là đặc điểm của thông tin trên Internet?",
+        options: ["Luôn chính xác tuyệt đối ở mọi trang", "Được cập nhật thường xuyên", "Đa dạng và phong phú"],
+        correctIndex: 0,
+        explain: "Chính xác! Thông tin trên Internet có thể chưa chính xác nên em cần chọn lọc và hỏi người lớn."
+      }
+    ];
+
+    let classesMap = {};
+    let selectedClass = "";
+    let selectedStudent = "";
+    let selectedLesson = "";
+
+    let score = 0;
+    let correctCount = 0;
+    let askedCount = 0;
+    let maxQuestions = 4;
+    let currentQuestion = null;
+    let secondsToQuestion = QUESTION_INTERVAL_SEC;
+    let isPausedForQuestion = false;
+    let gameRunning = false;
+    let gameLoopId = null;
+    let countdownInterval = null;
+    let historyLog = [];
+
+    const canvas = document.getElementById("roadCanvas");
+    const ctx = canvas.getContext("2d");
+    const car = { x: 190, y: 375, width: 42, height: 66, speed: 5 };
+    let obstacles = [];
+    let roadStripeOffset = 0;
+    let moveLeft = false;
+    let moveRight = false;
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") moveLeft = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") moveRight = true;
+    });
+    document.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") moveLeft = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") moveRight = false;
+    });
+
+    async function loadRosterAndQuestions() {
+      const statusEl = document.getElementById("loadStatus");
+      statusEl.innerText = "Đang tải danh sách lớp và câu hỏi từ Google Sheets...";
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const data = await res.json();
+
+        if (data.status === "success") {
+          if (data.classes && Object.keys(data.classes).length > 0) {
+            classesMap = data.classes;
+            renderClassOptions();
+          }
+          if (Array.isArray(data.questions) && data.questions.length > 0) {
+            STAGE_QUESTIONS = data.questions;
+          }
+          statusEl.innerText = `Đã tải xong ${STAGE_QUESTIONS.length} câu hỏi từ Google Sheets.`;
+        } else {
+          throw new Error("Dữ liệu trả về không hợp lệ");
+        }
+      } catch (err) {
+        classesMap = {
+          "3/1": ["Nguyễn Minh An", "Trần Gia Bảo", "Lê Thảo Vy"],
+          "3/2": ["Phạm Quốc Huy", "Đặng Ngọc Mai", "Võ Hoàng Nam"]
+        };
+        renderClassOptions();
+        statusEl.innerText = "Đang dùng dữ liệu dự phòng (hãy kiểm tra link Web App nếu chưa thấy dữ liệu từ Sheet).";
+      }
+    }
+
+    function renderClassOptions() {
+      const classSelect = document.getElementById("classSelect");
+      const classes = Object.keys(classesMap);
+      classSelect.innerHTML = classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      onClassChange();
+    }
+
+    function onClassChange() {
+      const cls = document.getElementById("classSelect").value;
+      const studentSelect = document.getElementById("studentSelect");
+      const students = classesMap[cls] || [];
+      studentSelect.innerHTML = students.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function startGame() {
+      selectedClass = document.getElementById("classSelect").value;
+      selectedStudent = document.getElementById("studentSelect").value;
+      selectedLesson = document.getElementById("lessonSelect").value;
+
+      if (!selectedClass || !selectedStudent) {
+        alert("Em hãy chọn Lớp và Tên của mình trước nhé!");
+        return;
+      }
+
+      maxQuestions = Math.max(1, STAGE_QUESTIONS.length);
+      document.getElementById("studentBadge").innerText = `${selectedStudent} • Lớp ${selectedClass}`;
+      score = 0;
+      correctCount = 0;
+      askedCount = 0;
+      historyLog = [];
+      obstacles = [];
+      car.x = canvas.width / 2 - car.width / 2;
+      secondsToQuestion = QUESTION_INTERVAL_SEC;
+      isPausedForQuestion = false;
+      gameRunning = true;
+
+      updateHud();
+      showScreen("gameScreen");
+
+      startCountdown();
+      gameLoopId = requestAnimationFrame(updateGame);
+    }
+
+    function startCountdown() {
+      clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        if (!gameRunning || isPausedForQuestion) return;
+        secondsToQuestion--;
+        document.getElementById("timerText").innerText = `${secondsToQuestion}s`;
+
+        if (secondsToQuestion <= 0) {
+          openQuestionModal();
+        }
+      }, 1000);
+    }
+
+    function openQuestionModal() {
+      isPausedForQuestion = true;
+      currentQuestion = STAGE_QUESTIONS[askedCount % STAGE_QUESTIONS.length];
+      askedCount++;
+
+      document.getElementById("qStageBadge").innerText = currentQuestion.stage;
+      document.getElementById("qKnowledgeNote").innerText = "💡 Kiến thức: " + currentQuestion.note;
+      document.getElementById("qText").innerText = currentQuestion.question;
+      document.getElementById("qFeedback").innerText = "";
+      document.getElementById("nextAfterAnswerBtn").style.display = "none";
+
+      const optionsDiv = document.getElementById("qOptions");
+      optionsDiv.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      currentQuestion.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = `${labels[idx]}. ${opt}`;
+        btn.onclick = () => checkAnswer(idx, btn);
+        optionsDiv.appendChild(btn);
+      });
+
+      document.getElementById("questionModal").classList.add("show");
+    }
+
+    function checkAnswer(chosenIdx, clickedBtn) {
+      const allBtns = document.querySelectorAll("#qOptions .option-btn");
+      allBtns.forEach(b => b.disabled = true);
+
+      const feedbackEl = document.getElementById("qFeedback");
+      const isCorrect = chosenIdx === currentQuestion.correctIndex;
+
+      if (isCorrect) {
+        score += 15;
+        correctCount++;
+        clickedBtn.style.background = "#dcfce7";
+        clickedBtn.style.borderColor = "#16a34a";
+        feedbackEl.style.color = "#15803d";
+        feedbackEl.innerText = `🎉 Đúng rồi! +15 điểm. ${currentQuestion.explain}`;
+        historyLog.push(`Câu ${askedCount}: Đúng (+15)`);
+      } else {
+        score = Math.max(0, score - 10);
+        clickedBtn.style.background = "#fee2e2";
+        clickedBtn.style.borderColor = "#dc2626";
+        feedbackEl.style.color = "#b91c1c";
+        feedbackEl.innerText = `❌ Chưa đúng! -10 điểm. ${currentQuestion.explain}`;
+        historyLog.push(`Câu ${askedCount}: Sai (-10)`);
+      }
+
+      updateHud();
+
+      const nextBtn = document.getElementById("nextAfterAnswerBtn");
+      if (askedCount >= maxQuestions) {
+        nextBtn.innerText = "🏆 Hoàn thành các chặng & Lưu điểm";
+        nextBtn.onclick = () => {
+          document.getElementById("questionModal").classList.remove("show");
+          finishGame(`Hoàn thành đủ ${maxQuestions} câu hỏi`);
+        };
+      } else {
+        nextBtn.innerText = "Tiếp tục đua xe (60s tiếp theo) ➡️";
+        nextBtn.onclick = continueRacing;
+      }
+      nextBtn.style.display = "block";
+    }
+
+    function continueRacing() {
+      document.getElementById("questionModal").classList.remove("show");
+      secondsToQuestion = QUESTION_INTERVAL_SEC;
+      isPausedForQuestion = false;
+      updateHud();
+    }
+
+    function updateGame() {
+      if (!gameRunning) return;
+
+      if (!isPausedForQuestion) {
+        if (moveLeft) car.x -= car.speed;
+        if (moveRight) car.x += car.speed;
+        car.x = Math.max(24, Math.min(canvas.width - 24 - car.width, car.x));
+
+        roadStripeOffset = (roadStripeOffset + 5) % 40;
+
+        if (Math.random() < 0.025) {
+          const laneX = 35 + Math.random() * (canvas.width - 70 - 38);
+          obstacles.push({ x: laneX, y: -50, width: 38, height: 38, speed: 4 + Math.random() * 2 });
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          obstacles[i].y += obstacles[i].speed;
+
+          if (
+            car.x < obstacles[i].x + obstacles[i].width &&
+            car.x + car.width > obstacles[i].x &&
+            car.y < obstacles[i].y + obstacles[i].height &&
+            car.y + car.height > obstacles[i].y
+          ) {
+            score = Math.max(0, score - 2);
+            updateHud();
+            obstacles.splice(i, 1);
+            continue;
+          }
+
+          if (obstacles[i].y > canvas.height + 40) {
+            obstacles.splice(i, 1);
+          }
+        }
+      }
+
+      drawRoad();
+      gameLoopId = requestAnimationFrame(updateGame);
+    }
+
+    function drawRoad() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#15803d";
+      ctx.fillRect(0, 0, 20, canvas.height);
+      ctx.fillRect(canvas.width - 20, 0, 20, canvas.height);
+
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(20, 0, canvas.width - 40, canvas.height);
+
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([20, 20]);
+      ctx.lineDashOffset = -roadStripeOffset;
+      ctx.beginPath();
+      ctx.moveTo(canvas.width / 2, 0);
+      ctx.lineTo(canvas.width / 2, canvas.height);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      obstacles.forEach(obs => {
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 16px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("!", obs.x + obs.width / 2, obs.y + 25);
+      });
+
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(car.x, car.y, car.width, car.height);
+      ctx.fillStyle = "#bae6fd";
+      ctx.fillRect(car.x + 7, car.y + 10, car.width - 14, 16);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(car.x - 4, car.y + 8, 5, 14);
+      ctx.fillRect(car.x + car.width - 1, car.y + 8, 5, 14);
+      ctx.fillRect(car.x - 4, car.y + car.height - 22, 5, 14);
+      ctx.fillRect(car.x + car.width - 1, car.y + car.height - 22, 5, 14);
+    }
+
+    function updateHud() {
+      const stageNum = Math.min(maxQuestions, askedCount + 1);
+      const currentStageInfo = STAGE_QUESTIONS[askedCount % STAGE_QUESTIONS.length];
+
+      document.getElementById("scoreText").innerText = score;
+      document.getElementById("timerText").innerText = `${secondsToQuestion}s`;
+      document.getElementById("stageText").innerText = `Chặng ${stageNum}/${maxQuestions}`;
+      document.getElementById("correctText").innerText = `${correctCount}/${askedCount}`;
+      document.getElementById("stageTip").innerText =
+        `${currentStageInfo.stage}: Lái xe an toàn! Hết 60 giây sẽ mở câu hỏi trắc nghiệm.`;
+    }
+
+    async function finishGame(reason) {
+      gameRunning = false;
+      clearInterval(countdownInterval);
+      cancelAnimationFrame(gameLoopId);
+
+      showScreen("resultScreen");
+      document.getElementById("resultPlayer").innerText = `Học sinh: ${selectedStudent} • Lớp ${selectedClass} (${selectedLesson})`;
+      document.getElementById("finalScore").innerText = score;
+      document.getElementById("finalStats").innerText =
+        `Trả lời đúng: ${correctCount}/${askedCount} câu • Trạng thái: ${reason}`;
+
+      const saveStatusEl = document.getElementById("saveStatus");
+      saveStatusEl.style.color = "#1d4ed8";
+      saveStatusEl.innerText = "Đang gửi kết quả lên Google Sheets...";
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            className: selectedClass,
+            studentName: selectedStudent,
+            lesson: selectedLesson,
+            score: score,
+            correctCount: correctCount,
+            totalQuestions: askedCount,
+            summary: `${reason} | ${historyLog.join(", ")}`
+          })
+        });
+        saveStatusEl.style.color = "#15803d";
+        saveStatusEl.innerText = "✅ Đã lưu kết quả của em vào bảng điểm của Thầy/Cô!";
+      } catch (err) {
+        saveStatusEl.style.color = "#b91c1c";
+        saveStatusEl.innerText = "⚠️ Chưa gửi được lên Sheet (kiểm tra lại kết nối hoặc link Web App).";
+      }
+    }
+
+    function backToMenu() {
+      showScreen("loginScreen");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadRosterAndQuestions();
+  </script>
+</body>
+</html>
