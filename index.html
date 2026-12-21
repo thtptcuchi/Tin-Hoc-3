@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khối 3 - Bài 6: Khám phá thông tin trên Internet</title>
+  <title>Khối 3 - E-learning Đua Xe Tin Học</title>
   <style>
     * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
     body {
@@ -214,7 +214,7 @@
     <div class="header">
       <div>
         <h1>🏎️ ĐUA XE KHÁM PHÁ INTERNET (KHỐI 3)</h1>
-        <p>Bài 6: Khám phá thông tin trên Internet • Cứ 60 giây trả lời 1 câu hỏi theo chặng</p>
+        <p>E-learning Tin học • Cứ 60 giây trả lời 1 câu hỏi theo chặng</p>
       </div>
       <div class="badge" id="studentBadge">Chưa đăng nhập</div>
     </div>
@@ -236,19 +236,13 @@
         </div>
         <div>
           <label for="lessonSelect">3. Bài học</label>
-          <select id="lessonSelect">
-            <option value="Bài 6: Khám phá thông tin trên Internet">Bài 6: Khám phá thông tin trên Internet</option>
-          </select>
+          <select id="lessonSelect" onchange="updateKnowledgePreview()"></select>
         </div>
       </div>
 
       <div class="knowledge-box">
-        <h3>📘 Nhanh tay ôn kiến thức Bài 6 trước khi xuất phát:</h3>
-        <ul>
-          <li><b>Hoạt động 1:</b> Truy cập Internet giúp xem tin tức, chương trình giải trí (hoạt hình, phim truyện, ca nhạc...), công thức nấu ăn...</li>
-          <li><b>Hoạt động 2:</b> Internet là kho thông tin khổng lồ, cập nhật thường xuyên; có những thông tin không có sẵn trong máy tính nhưng tìm được trên Internet.</li>
-          <li><b>Hoạt động 3:</b> Không phải thông tin nào trên Internet cũng phù hợp với lứa tuổi; cần có sự cho phép và hướng dẫn của người lớn.</li>
-        </ul>
+        <h3 id="knowledgeTitle">📘 Nhanh tay ôn kiến thức trước khi xuất phát:</h3>
+        <ul id="knowledgeList"></ul>
       </div>
 
       <p id="loadStatus" style="color:#475569;font-size:13px;margin-top:0;"></p>
@@ -268,7 +262,7 @@
         </div>
         <div class="hud-card">
           <span>Chặng hiện tại</span>
-          <strong id="stageText">Chặng 1/6</strong>
+          <strong id="stageText">Chặng 1/4</strong>
         </div>
         <div class="hud-card">
           <span>Trả lời đúng</span>
@@ -323,12 +317,13 @@
 
   <script>
     // ⚠️ THAY LINK WEB APP GOOGLE APPS SCRIPT CỦA THẦY VÀO ĐÂY:
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMjD7xhba2eRoCeEMCqiS24-FLxM5k1RGwQ9RT7M5Ozk_sA6JcgZb6ll7DJLhLlBHw/exec";
+   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMjD7xhba2eRoCeEMCqiS24-FLxM5k1RGwQ9RT7M5Ozk_sA6JcgZb6ll7DJLhLlBHw/exec";
     const QUESTION_INTERVAL_SEC = 60;
 
     // Câu hỏi dự phòng nếu tab CauHoi trên Google Sheets trống hoặc chưa kết nối được
     let STAGE_QUESTIONS = [
       {
+        lesson: "Bài 6: Khám phá thông tin trên Internet",
         stage: "Chặng 1 • Hoạt động 1: Thông tin trên Internet",
         note: "Khi truy cập Internet, em có thể xem tin tức và các chương trình giải trí như phim hoạt hình, phim truyện, ca nhạc...",
         question: "Em có thể xem những tin tức hay chương trình giải trí nào dưới đây trên Internet?",
@@ -337,6 +332,7 @@
         explain: "Chính xác! Internet giúp em xem lịch thi đấu, phim hoạt hình và video du lịch."
       },
       {
+        lesson: "Bài 6: Khám phá thông tin trên Internet",
         stage: "Chặng 2 • Hoạt động 2: Thông tin trong máy tính và trên Internet",
         note: "Internet là kho thông tin khổng lồ, cập nhật thường xuyên; có những thông tin không có sẵn trong máy tính nhưng tìm được trên Internet.",
         question: "Dự báo thời tiết thứ Hai có mây, có mưa rào và dông. Lớp bạn An nên tổ chức lễ Kết nạp Đội viên ở đâu?",
@@ -345,6 +341,7 @@
         explain: "Chính xác! Trời có mưa rào và dông nên tổ chức trong lớp học sẽ an toàn."
       },
       {
+        lesson: "Bài 6: Khám phá thông tin trên Internet",
         stage: "Chặng 3 • Hoạt động 3: Chọn thông tin phù hợp trên Internet",
         note: "Không phải thông tin nào trên Internet cũng phù hợp với lứa tuổi; cần có sự cho phép và hướng dẫn của người lớn.",
         question: "Trang thông tin nào dưới đây KHÔNG phù hợp với học sinh tiểu học?",
@@ -353,6 +350,7 @@
         explain: "Đúng rồi! Nội dung bạo lực, đáng sợ không phù hợp với lứa tuổi học sinh tiểu học."
       },
       {
+        lesson: "Bài 6: Khám phá thông tin trên Internet",
         stage: "Chặng 4 • Luyện tập & Vận dụng",
         note: "Thông tin trên Internet đa dạng, phong phú nhưng không phải lúc nào cũng chính xác hoặc phù hợp lứa tuổi.",
         question: "Ý nào dưới đây KHÔNG phải là đặc điểm của thông tin trên Internet?",
@@ -362,6 +360,7 @@
       }
     ];
 
+    let activeQuestions = [];
     let classesMap = {};
     let selectedClass = "";
     let selectedStudent = "";
@@ -412,6 +411,7 @@
           if (Array.isArray(data.questions) && data.questions.length > 0) {
             STAGE_QUESTIONS = data.questions;
           }
+          renderLessonOptions();
           statusEl.innerText = `Đã tải xong ${STAGE_QUESTIONS.length} câu hỏi từ Google Sheets.`;
         } else {
           throw new Error("Dữ liệu trả về không hợp lệ");
@@ -422,6 +422,7 @@
           "3/2": ["Phạm Quốc Huy", "Đặng Ngọc Mai", "Võ Hoàng Nam"]
         };
         renderClassOptions();
+        renderLessonOptions();
         statusEl.innerText = "Đang dùng dữ liệu dự phòng (hãy kiểm tra link Web App nếu chưa thấy dữ liệu từ Sheet).";
       }
     }
@@ -440,6 +441,55 @@
       studentSelect.innerHTML = students.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
     }
 
+    function renderLessonOptions() {
+      const lessonSelect = document.getElementById("lessonSelect");
+      const prevLesson = lessonSelect.value;
+
+      const lessons = [];
+      STAGE_QUESTIONS.forEach(q => {
+        const name = (q.lesson || "Bài 6: Khám phá thông tin trên Internet").toString().trim();
+        if (name && !lessons.includes(name)) {
+          lessons.push(name);
+        }
+      });
+
+      if (lessons.length === 0) {
+        lessons.push("Bài 6: Khám phá thông tin trên Internet");
+      }
+
+      lessonSelect.innerHTML = lessons
+        .map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`)
+        .join("");
+
+      if (prevLesson && lessons.includes(prevLesson)) {
+        lessonSelect.value = prevLesson;
+      }
+
+      updateKnowledgePreview();
+    }
+
+    function updateKnowledgePreview() {
+      const chosenLesson = document.getElementById("lessonSelect").value;
+      const titleEl = document.getElementById("knowledgeTitle");
+      const ul = document.getElementById("knowledgeList");
+      if (!ul) return;
+
+      titleEl.innerText = `📘 Nhanh tay ôn kiến thức (${chosenLesson}) trước khi xuất phát:`;
+
+      const list = STAGE_QUESTIONS.filter(
+        q => (q.lesson || "Bài 6: Khám phá thông tin trên Internet").toString().trim() === chosenLesson
+      );
+
+      const notes = [];
+      list.forEach(q => {
+        const line = `<b>${escapeHtml(q.stage)}:</b> ${escapeHtml(q.note)}`;
+        if (!notes.includes(line)) notes.push(line);
+      });
+
+      ul.innerHTML = notes.slice(0, 5).map(n => `<li>${n}</li>`).join("") ||
+        "<li>Ôn lại kiến thức trọng tâm trước khi xuất phát.</li>";
+    }
+
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
       document.getElementById(id).classList.add("active");
@@ -455,7 +505,14 @@
         return;
       }
 
-      maxQuestions = Math.max(1, STAGE_QUESTIONS.length);
+      activeQuestions = STAGE_QUESTIONS.filter(
+        q => (q.lesson || "Bài 6: Khám phá thông tin trên Internet").toString().trim() === selectedLesson
+      );
+      if (activeQuestions.length === 0) {
+        activeQuestions = [...STAGE_QUESTIONS];
+      }
+      maxQuestions = Math.max(1, activeQuestions.length);
+
       document.getElementById("studentBadge").innerText = `${selectedStudent} • Lớp ${selectedClass}`;
       score = 0;
       correctCount = 0;
@@ -489,7 +546,7 @@
 
     function openQuestionModal() {
       isPausedForQuestion = true;
-      currentQuestion = STAGE_QUESTIONS[askedCount % STAGE_QUESTIONS.length];
+      currentQuestion = activeQuestions[askedCount % activeQuestions.length];
       askedCount++;
 
       document.getElementById("qStageBadge").innerText = currentQuestion.stage;
@@ -640,8 +697,9 @@
     }
 
     function updateHud() {
+      const pool = activeQuestions.length ? activeQuestions : STAGE_QUESTIONS;
       const stageNum = Math.min(maxQuestions, askedCount + 1);
-      const currentStageInfo = STAGE_QUESTIONS[askedCount % STAGE_QUESTIONS.length];
+      const currentStageInfo = pool[askedCount % pool.length];
 
       document.getElementById("scoreText").innerText = score;
       document.getElementById("timerText").innerText = `${secondsToQuestion}s`;
